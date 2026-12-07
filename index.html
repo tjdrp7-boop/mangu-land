@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffe9d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>비밀 놀이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#ffe9d6;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#5a4636;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.scr{display:none;position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr.on{display:flex}
+/* gate */
+#gate{align-items:center;justify-content:center}
+.gc{background:#fffaf3;border-radius:26px;padding:30px 22px 24px;width:min(90%,360px);text-align:center;box-shadow:0 12px 34px rgba(120,70,40,.2)}
+.gc .lk{width:78px;height:78px;margin:0 auto 6px;border-radius:50%;background:#ffe3ea;display:grid;place-items:center;font-size:38px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(4deg)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.gc h1{font-weight:normal;color:#ff6f91;margin:8px 0 6px;font-size:28px}
+.gc p{margin:6px 0 16px;color:#8a6a55;line-height:1.5;font-size:16px}
+.gc input{width:100%;padding:14px;border:2px solid #f0dcc8;border-radius:14px;font:20px Jua,sans-serif;text-align:center;color:#5a4636;background:#fff;outline:none}
+.gc input:focus{border-color:#ff8fab}
+.gc .go{margin-top:12px;width:100%;padding:14px;border-radius:14px;font-size:19px;background:#ff8fab;color:#fff;box-shadow:0 4px 0 #e06c8c}
+.gc .go:active{transform:translateY(2px);box-shadow:0 2px 0 #e06c8c}
+.gc .go:disabled{opacity:.6}
+.err{min-height:22px;color:#d0506f;font-size:15px;margin-top:10px}
+.shake{animation:shake .4s}
+/* hub */
+#hub{flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hin{width:100%;max-width:480px;margin:0 auto;padding:22px 16px 26px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+.ht{font-size:27px;color:#ff6f91;line-height:1.2}
+.hs{font-size:15px;color:#a08670;margin-top:4px}
+.daily{background:#ffe3ea;border-radius:16px;padding:12px 14px;color:#c4506f;font-size:16px;line-height:1.45}
+.list{display:flex;flex-direction:column;gap:12px}
+.it{display:flex;align-items:center;gap:14px;background:#fffaf3;border-radius:20px;padding:14px 16px;box-shadow:0 5px 0 #f0d6bf;text-align:left;color:#5a4636;width:100%}
+.it:active{transform:translateY(3px);box-shadow:0 2px 0 #f0d6bf}
+.it .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;flex:none}
+.it .nm{font-size:19px;color:#ff6f91}
+.it .ds{font-size:14px;color:#a08670;margin-top:3px;line-height:1.35}
+.ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;color:#a08670;font-size:14px;padding-top:8px}
+.ft button{background:#fff;color:#a08670;border-radius:10px;padding:7px 12px;font-size:13px;box-shadow:0 3px 0 #e8cdb5}
+/* view */
+#view{padding:0;background:#ffe9d6}
+#fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#ffe9d6}
+#homeBtn{position:absolute;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;width:36px;height:36px;border-radius:50%;opacity:.85;background:rgba(255,255,255,.9);color:#c4506f;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.15);display:grid;place-items:center;padding:0}
+#loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:20px;color:#c4506f;z-index:2;background:#ffe9d6}
+#loading.on{display:flex}
+</style>
+</head>
+<body>
+<div id="gate" class="scr"><div class="gc" id="gcard">
+  <div class="lk">🔒</div>
+  <h1>비밀 놀이터</h1>
+  <p id="hint">우리 처음으로 만난 날은?</p>
+  <form id="gf" autocomplete="off"><input id="pw" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="숫자 6자리"><button class="go" id="go" type="submit">열기</button></form>
+  <div class="err" id="err"></div>
+</div></div>
+
+<div id="hub" class="scr"><div class="hin">
+  <div><div class="ht" id="hT"></div><div class="hs" id="hS"></div></div>
+  <div class="daily" id="hD"></div>
+  <div class="list" id="hL"></div>
+  <div class="ft"><span id="hF"></span><button id="lockBtn">잠그기</button></div>
+</div></div>
+
+<div id="view" class="scr"><div id="loading">불러오는 중…</div><button id="homeBtn" aria-label="놀이터로">⌂</button></div>
+
+<script>
+(function(){
+'use strict';
+const SALT='QvDbAv1wl9666rbGhy5Hxg==', ITER=200000;
+const $=id=>document.getElementById(id);
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64e=u=>{ let s=''; u.forEach(b=>s+=String.fromCharCode(b)); return btoa(s); };
+const norm=s=>String(s).normalize('NFC').replace(/\s+/g,'').toLowerCase();
+const KEYNAME='mh_k_'+SALT.slice(0,8);
+let KEY=null, HUB=null; const cache={};
+
+function show(id){ ['gate','hub','view'].forEach(k=>$(k).classList.toggle('on',k===id)); }
+async function derive(pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(pw)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt']);
+}
+async function dec(key,file){
+  const r=await fetch(file,{cache:'no-cache'}); if(!r.ok) throw new Error('fetch '+r.status);
+  const buf=new Uint8Array(await r.arrayBuffer());
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+  return new TextDecoder().decode(pt);
+}
+async function unlock(key,remember){
+  const hub=JSON.parse(await dec(key,'g/hub.bin'));
+  KEY=key; HUB=hub;
+  if(remember){ try{ const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key)); localStorage.setItem(KEYNAME,b64e(raw)); }catch(e){} }
+  renderHub(); show('hub');
+}
+function renderHub(){
+  document.title=HUB.title;
+  $('hT').textContent=HUB.title; $('hS').textContent=HUB.sub||''; $('hF').textContent=HUB.from||'';
+  const d=HUB.daily||[]; $('hD').textContent=d[Math.floor(Math.random()*d.length)]||'';
+  const L=$('hL'); L.innerHTML='';
+  HUB.items.forEach(it=>{
+    const b=document.createElement('button'); b.className='it';
+    b.innerHTML='<div class="ic"></div><div><div class="nm"></div><div class="ds"></div></div>';
+    b.querySelector('.ic').textContent=it.icon; b.querySelector('.ic').style.background=it.color||'#ffe3ea';
+    b.querySelector('.nm').textContent=it.name; b.querySelector('.ds').textContent=it.desc;
+    b.onclick=()=>openGame(it); L.appendChild(b);
+  });
+}
+async function openGame(it){
+  show('view'); $('loading').classList.add('on');
+  history.pushState({g:it.id},'');
+  try{
+    const html=cache[it.file]||(cache[it.file]=await dec(KEY,'g/'+it.file));
+    killFrame();
+    const f=document.createElement('iframe'); f.id='fr'; f.title='game'; f.setAttribute('allow','autoplay; fullscreen');
+    f.onload=()=>{ $('loading').classList.remove('on'); try{ f.contentWindow.focus(); }catch(e){} };
+    f.srcdoc=html; $('view').insertBefore(f,$('homeBtn'));
+  }catch(e){ $('loading').textContent='불러오지 못했어요. 다시 시도해 주세요.'; }
+}
+function killFrame(){ const f=$('fr'); if(f) f.remove(); }
+function closeGame(){ killFrame(); $('loading').classList.remove('on'); $('loading').textContent='불러오는 중…'; show('hub'); }
+$('homeBtn').onclick=()=>{ if(history.state&&history.state.g) history.back(); else closeGame(); };
+window.addEventListener('popstate',()=>{ if($('view').classList.contains('on')) closeGame(); });
+$('lockBtn').onclick=()=>{ try{ localStorage.removeItem(KEYNAME); }catch(e){} location.reload(); };
+$('gf').onsubmit=async e=>{
+  e.preventDefault(); const v=$('pw').value; if(!v.trim()) return;
+  $('go').disabled=true; $('err').textContent='';
+  try{ await unlock(await derive(v),true); }
+  catch(err){ $('err').textContent='다시 생각해 봐 💛'; const c=$('gcard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+  $('go').disabled=false;
+};
+(async()=>{
+  if(!(window.crypto&&crypto.subtle)){ show('gate'); $('err').textContent='이 브라우저에서는 열 수 없어요. 사파리나 크롬으로 열어 주세요.'; return; }
+  const k=(()=>{ try{ return localStorage.getItem(KEYNAME); }catch(e){ return null; } })();
+  if(k){ try{ const key=await crypto.subtle.importKey('raw',b64d(k),{name:'AES-GCM'},true,['decrypt']); await unlock(key,false); return; }catch(e){ try{ localStorage.removeItem(KEYNAME); }catch(_){} } }
+  show('gate'); setTimeout(()=>$('pw').focus(),300);
+})();
+})();
+</script>
+</body>
+</html>
